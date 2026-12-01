@@ -22,14 +22,14 @@
     <title>Displaying content on the front office :: PrestaShop Developer Documentation</title>
     
     
-    <link href="/css/font-awesome.min.css?1794918137" rel="stylesheet">
-    <link href="/css/syntax-github.css?1794918137" rel="stylesheet">
-    <link href="/css/featherlight.min.css?1794918137" rel="stylesheet">
-    <link href="/css/perfect-scrollbar.min.css?1794918137" rel="stylesheet">
+    <link href="/css/font-awesome.min.css?1796136508" rel="stylesheet">
+    <link href="/css/syntax-github.css?1796136508" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1796136508" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1796136508" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3.2.1" />
-    <link href="/style.css?1794918137" rel="stylesheet">
+    <link href="/style.css?1796136508" rel="stylesheet">
 
-    <script src="/js/jquery-3.3.1.min.js?1794918137"></script>
+    <script src="/js/jquery-3.3.1.min.js?1796136508"></script>
 
     <style>
       :root #header + #content > #left > #rlblock_left{
@@ -18056,6 +18056,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </ul>
         </li>
         <li><a href="#embedding-a-template-in-the-theme">Embedding a template in the theme</a></li>
+        <li><a href="#adapting-to-the-themes-css-framework">Adapting to the theme&rsquo;s CSS framework</a></li>
         <li><a href="#list-of-smarty-variables">List of Smarty variables</a></li>
       </ul>
     </li>
@@ -48900,6 +48901,31 @@ simple names, such as <code>{$products}</code>, and to prefix it with your modul
 name, or even your own name or initials, such as:
 <code>{$henryb_mymodule_products}</code>.</p>
 
+<h2 id="adapting-to-the-themes-css-framework">Adapting to the theme&rsquo;s CSS framework<a href="#adapting-to-the-themes-css-framework"></a></h2>
+<div class="magic-version-pill" data-version="9.1.5" data-title="New in PrestaShop 9.1.5"></div>
+
+
+<p>Front office markup often depends on the CSS framework of the active theme: Hummingbird uses Bootstrap 5.3, while older themes use Bootstrap 4. To find out which framework the active theme uses, call <code>isCompatibleWithFramework()</code> on the theme object:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="nv">$theme</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">context</span><span class="o">-&gt;</span><span class="na">shop</span><span class="o">-&gt;</span><span class="na">theme</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="p">(</span><span class="nv">$theme</span><span class="o">-&gt;</span><span class="na">isCompatibleWithFramework</span><span class="p">(</span><span class="s1">&#39;bootstrap&#39;</span><span class="p">,</span> <span class="s1">&#39;^5.0&#39;</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// The active theme uses Bootstrap 5
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span>
+</span></span></code></pre></div><p>The method reads the <code>meta.compatibility.framework</code> key of the theme&rsquo;s <code>config/theme.yml</code> file, for example <code>bootstrap-v5.3.3</code>. It extracts the version that follows the framework name and checks it against a <a href="https://getcomposer.org/doc/articles/versions.md#writing-version-constraints">Composer version constraint</a>, such as <code>^5.0</code>, <code>~5.3</code> or <code>&gt;=4.0</code>. It returns <code>false</code> when the theme does not declare a framework, or declares a different one.</p>
+<p>For example, you can ship one template per framework and pick the right one at render time:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">public</span> <span class="k">function</span> <span class="nf">hookDisplayHome</span><span class="p">(</span><span class="nv">$params</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">$template</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">context</span><span class="o">-&gt;</span><span class="na">shop</span><span class="o">-&gt;</span><span class="na">theme</span><span class="o">-&gt;</span><span class="na">isCompatibleWithFramework</span><span class="p">(</span><span class="s1">&#39;bootstrap&#39;</span><span class="p">,</span> <span class="s1">&#39;^5.0&#39;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="o">?</span> <span class="s1">&#39;module:mymodule/views/templates/hook/home.tpl&#39;</span>
+</span></span><span class="line"><span class="cl">        <span class="o">:</span> <span class="s1">&#39;module:mymodule/views/templates/hook/home-bs4.tpl&#39;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">fetch</span><span class="p">(</span><span class="nv">$template</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div>
+<div class="notices warning" ><code>isCompatibleWithFramework()</code> is available since PrestaShop 9.1.5. If your module supports earlier versions, check that the method exists before calling it, with <code>method_exists($theme, 'isCompatibleWithFramework')</code>.</div>
+
+<p>The result is only as accurate as the <code>framework</code> value declared by the theme. See <a href="/9/themes/concepts/theme-structure/#compatibility-and-layouts">Theme structure</a> for how themes declare it.</p>
+
 <h2 id="list-of-smarty-variables">List of Smarty variables<a href="#list-of-smarty-variables"></a></h2><p>You can find <a href="/9/themes/reference/template-variables/">a complete list of variables available in Smarty Templates on this page</a>.</p>
 <p>There are many other contextual hooks. If you need to display all of the
 current page&rsquo;s Smarty variables, add the following call:</p>
@@ -48970,7 +48996,7 @@ the final output file.</p>
     
 
         
-            Last update on <a href="https://github.com/PrestaShop/docs/commit/bdf4ed9a122940b6bacc99f963231bf2119d9543">2026-06-12 by Mohamed Ali Rajab</a>.<br>
+            Last update on <a href="https://github.com/PrestaShop/docs/commit/a26dc891547a79bb9ceff69409d807e26bdccd7a">2026-12-01 by Krystian Podemski</a>.<br>
         
     
 
@@ -48992,17 +49018,17 @@ the final output file.</p>
     <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
       <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
     </div>
-    <script src="/js/clipboard.min.js?1794918137"></script>
-    <script src="/js/perfect-scrollbar.min.js?1794918137"></script>
-    <script src="/js/perfect-scrollbar.jquery.min.js?1794918137"></script>
-    <script src="/js/jquery.sticky.js?1794918137"></script>
-    <script src="/js/featherlight.min.js?1794918137"></script>
-    <script src="/js/html5shiv-printshiv.min.js?1794918137"></script>
-    <script src="/js/modernizr.custom-3.6.0.js?1794918137"></script>
-    <script src="/js/learn.js?1794918137"></script>
-    <script src="/js/hugo-learn.js?1794918137"></script>
+    <script src="/js/clipboard.min.js?1796136509"></script>
+    <script src="/js/perfect-scrollbar.min.js?1796136509"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1796136509"></script>
+    <script src="/js/jquery.sticky.js?1796136509"></script>
+    <script src="/js/featherlight.min.js?1796136509"></script>
+    <script src="/js/html5shiv-printshiv.min.js?1796136509"></script>
+    <script src="/js/modernizr.custom-3.6.0.js?1796136509"></script>
+    <script src="/js/learn.js?1796136509"></script>
+    <script src="/js/hugo-learn.js?1796136509"></script>
     
-    <script src="/main.js?1794918137"></script>
+    <script src="/main.js?1796136509"></script>
     
     
     

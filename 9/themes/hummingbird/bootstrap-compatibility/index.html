@@ -22,14 +22,14 @@
     <title>Bootstrap compatibility :: PrestaShop Developer Documentation</title>
     
     
-    <link href="/css/font-awesome.min.css?1794918141" rel="stylesheet">
-    <link href="/css/syntax-github.css?1794918141" rel="stylesheet">
-    <link href="/css/featherlight.min.css?1794918141" rel="stylesheet">
-    <link href="/css/perfect-scrollbar.min.css?1794918141" rel="stylesheet">
+    <link href="/css/font-awesome.min.css?1796136512" rel="stylesheet">
+    <link href="/css/syntax-github.css?1796136512" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1796136512" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1796136512" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3.2.1" />
-    <link href="/style.css?1794918141" rel="stylesheet">
+    <link href="/style.css?1796136512" rel="stylesheet">
 
-    <script src="/js/jquery-3.3.1.min.js?1794918141"></script>
+    <script src="/js/jquery-3.3.1.min.js?1796136512"></script>
 
     <style>
       :root #header + #content > #left > #rlblock_left{
@@ -48566,9 +48566,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <div class="notices note" >For a full list of changes between Bootstrap 4 and 5, see the <a href="https://getbootstrap.com/docs/5.3/migration/">Bootstrap migration guide</a>.</div>
 
 <p>For installation and usage instructions, see the <a href="https://www.npmjs.com/package/bootstrap-compatibility-layer">package documentation</a>.</p>
-<p>To load the compatibility layer from a module, use the <code>actionFrontControllerSetMedia</code> hook:</p>
+<p>To load the compatibility layer from a module, use the <code>actionFrontControllerSetMedia</code> hook. The layer is only needed when the active theme uses Bootstrap 5, so check the theme&rsquo;s framework first with <code>isCompatibleWithFramework()</code> (
+<span class="version-pill" title="New in PrestaShop 9.1.5">
+  9.1.5
+</span>
+
+). See <a href="/9/modules/creation/displaying-content-in-front-office/#adapting-to-the-themes-css-framework">Adapting to the theme&rsquo;s CSS framework</a> for details and support of earlier versions.</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-php" data-lang="php"><span class="line"><span class="cl"><span class="k">public</span> <span class="k">function</span> <span class="nf">hookActionFrontControllerSetMedia</span><span class="p">()</span>
 </span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">context</span><span class="o">-&gt;</span><span class="na">shop</span><span class="o">-&gt;</span><span class="na">theme</span><span class="o">-&gt;</span><span class="na">isCompatibleWithFramework</span><span class="p">(</span><span class="s1">&#39;bootstrap&#39;</span><span class="p">,</span> <span class="s1">&#39;^5.0&#39;</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl">    <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">context</span><span class="o">-&gt;</span><span class="na">controller</span><span class="o">-&gt;</span><span class="na">addCss</span><span class="p">(</span>
 </span></span><span class="line"><span class="cl">        <span class="s1">&#39;https://unpkg.com/bootstrap-compatibility-layer@1/dist/bootstrap-compatibility-layer.min.css&#39;</span>
 </span></span><span class="line"><span class="cl">    <span class="p">);</span>
@@ -48633,7 +48642,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     
 
         
-            Last update on <a href="https://github.com/PrestaShop/docs/commit/1946594089934837c8bee4e13903921457cd5932">2026-06-23 by Hwa-Seon LECOUEY</a>.<br>
+            Last update on <a href="https://github.com/PrestaShop/docs/commit/a26dc891547a79bb9ceff69409d807e26bdccd7a">2026-12-01 by Krystian Podemski</a>.<br>
         
     
 
@@ -48655,17 +48664,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
       <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
     </div>
-    <script src="/js/clipboard.min.js?1794918141"></script>
-    <script src="/js/perfect-scrollbar.min.js?1794918141"></script>
-    <script src="/js/perfect-scrollbar.jquery.min.js?1794918141"></script>
-    <script src="/js/jquery.sticky.js?1794918141"></script>
-    <script src="/js/featherlight.min.js?1794918141"></script>
-    <script src="/js/html5shiv-printshiv.min.js?1794918141"></script>
-    <script src="/js/modernizr.custom-3.6.0.js?1794918141"></script>
-    <script src="/js/learn.js?1794918141"></script>
-    <script src="/js/hugo-learn.js?1794918141"></script>
+    <script src="/js/clipboard.min.js?1796136512"></script>
+    <script src="/js/perfect-scrollbar.min.js?1796136512"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1796136512"></script>
+    <script src="/js/jquery.sticky.js?1796136512"></script>
+    <script src="/js/featherlight.min.js?1796136512"></script>
+    <script src="/js/html5shiv-printshiv.min.js?1796136512"></script>
+    <script src="/js/modernizr.custom-3.6.0.js?1796136512"></script>
+    <script src="/js/learn.js?1796136512"></script>
+    <script src="/js/hugo-learn.js?1796136512"></script>
     
-    <script src="/main.js?1794918141"></script>
+    <script src="/main.js?1796136512"></script>
     
     
     
