@@ -22,14 +22,14 @@
     <title>UI tests :: PrestaShop Developer Documentation</title>
     
     
-    <link href="/css/font-awesome.min.css?1796955968" rel="stylesheet">
-    <link href="/css/syntax-github.css?1796955968" rel="stylesheet">
-    <link href="/css/featherlight.min.css?1796955968" rel="stylesheet">
-    <link href="/css/perfect-scrollbar.min.css?1796955968" rel="stylesheet">
+    <link href="/css/font-awesome.min.css?1797335595" rel="stylesheet">
+    <link href="/css/syntax-github.css?1797335595" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1797335595" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1797335595" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3.2.1" />
-    <link href="/style.css?1796955968" rel="stylesheet">
+    <link href="/style.css?1797335595" rel="stylesheet">
 
-    <script src="/js/jquery-3.3.1.min.js?1796955968"></script>
+    <script src="/js/jquery-3.3.1.min.js?1797335595"></script>
 
     <style>
       :root #header + #content > #left > #rlblock_left{
@@ -48567,15 +48567,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </ul>
 <p>These UI tests simulate the behavior of a real user.</p>
 
-<h2 id="using-ui-tests-to-verify-a-prs-pull-requests">Using UI tests to verify a PRs (Pull Requests)<a href="#using-ui-tests-to-verify-a-prs-pull-requests"></a></h2><p>Anyone can run the UI tests against a PR made on the Core repository using <a href="https://github.com/PrestaShop/ga.tests.ui.pr/">this tool</a>.</p>
-<p>As explained in the README of the tool, you need to first fork it then launch test campaigns by inputing the needed informations (PR number, target branch &hellip;).<br>
-As we support MySQL and MariaDB in our UI tests, you have to launch 2 campaigns: the first one by selecting &ldquo;mysql&rdquo; in the database field, the second one by selecting &ldquo;mariadb&rdquo;.</p>
-<p>The UI tests do evolve in time as new tests are added and existing tests are refactored and updated: please regularly update your forks or you might be running an outdated version of the tests against a PR.</p>
+<h2 id="using-ui-tests-to-verify-a-prs-pull-requests">Using UI tests to verify a PRs (Pull Requests)<a href="#using-ui-tests-to-verify-a-prs-pull-requests"></a></h2><p>Anyone can run the UI tests against a PR made on the Core repository. The <strong>UI tests campaigns</strong> workflow is part of the Core repository itself: you launch it from your own fork of PrestaShop, and it runs with the GitHub runners of your account.</p>
+<p>To test your own PR:</p>
+<ol>
+<li>On your fork, open the <strong>Actions</strong> tab and select the <strong>UI tests campaigns</strong> workflow</li>
+<li>Click on <strong>Run workflow</strong> and select the branch of your PR in <strong>Use workflow from</strong></li>
+<li>Select the database and click on <strong>Run workflow</strong></li>
+</ol>
+<p>The workflow tests your branch merged into the target branch of your PR. You can also test the PR of someone else from your fork, by filling its number in <strong>Pull request to test</strong>, or launch the workflow from the command line: the <a href="https://github.com/PrestaShop/PrestaShop/blob/develop/tests/UI/README.md#how-to-run-the-campaigns-on-github">README of the UI tests</a> describes every use case.</p>
+<p>As we support MySQL and MariaDB in our UI tests, you have to launch 2 runs: the first one by selecting &ldquo;mysql&rdquo; in the database field, the second one by selecting &ldquo;mariadb&rdquo;. PRs targeting the <code>8.2.x</code> branch are tested with MySQL only.</p>
+<p>Keep the <code>develop</code> branch of your fork up to date (<strong>Sync fork</strong> button): the workflow is not listed on your fork otherwise.</p>
 <p>UI tests will not inform you whether the change in your PR is valid but they will reassure you that your PR did not break one of the features that are being verified by them. So your PR, to the best of our knowledge, and limited by the tests scope, do not introduce an unwanted side-effect that breaks an existing behavior.</p>
 
 <h2 id="adding-tests-results-in-a-pr">Adding tests results in a PR<a href="#adding-tests-results-in-a-pr"></a></h2><p>After running the tests, please post the link to your job run in your PR to give reviewers the link needed to verify the tests results.</p>
 <p>The link will look like this:</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">https://github.com/.../ga.tests.ui.pr/actions/runs/...
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">https://github.com/&lt;your account&gt;/PrestaShop/actions/runs/...
 </span></span></code></pre></div>
 <h3 id="what-happens-if-some-of-the-tests-fail">What happens if some of the tests fail?<a href="#what-happens-if-some-of-the-tests-fail"></a></h3><p>Some of the UI tests scenario might fail for 3 reasons</p>
 <ol>
@@ -48588,7 +48594,7 @@ As we support MySQL and MariaDB in our UI tests, you have to launch 2 campaigns:
 <li>Incorrect failure</li>
 </ol>
 <p>UI tests are code, and just like code they sometimes fail. Most common failures for UI tests are timeouts, when the piloted browser has been waiting for a <code>&lt;div&gt;</code> to be displayed and it does not, simply because the software is too slow. These are random issues.</p>
-<p>In that case, you can simply relaunch the failing tests and check if, on the second run, they do fail too.</p>
+<p>The workflow runs the failing campaigns again by itself, a few times. If they are still failing, you can relaunch them and check if they do fail again.</p>
 <ol start="3">
 <li>Your PR does introduce an unwanted side-effect and break an existing behavior</li>
 </ol>
@@ -48661,7 +48667,7 @@ As we support MySQL and MariaDB in our UI tests, you have to launch 2 campaigns:
     
 
         
-            Last update on <a href="https://github.com/PrestaShop/docs/commit/f0652293d0e984224ec7127a0c17a2a64854ef96">2026-04-16 by Krystian Podemski</a>.<br>
+            Last update on <a href="https://github.com/PrestaShop/docs/commit/b5a281136f98610875b5054e2a3fe0e08d989e6f">2026-12-15 by Jonathan LELIEVRE</a>.<br>
         
     
 
@@ -48683,17 +48689,17 @@ As we support MySQL and MariaDB in our UI tests, you have to launch 2 campaigns:
     <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
       <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
     </div>
-    <script src="/js/clipboard.min.js?1796955969"></script>
-    <script src="/js/perfect-scrollbar.min.js?1796955969"></script>
-    <script src="/js/perfect-scrollbar.jquery.min.js?1796955969"></script>
-    <script src="/js/jquery.sticky.js?1796955969"></script>
-    <script src="/js/featherlight.min.js?1796955969"></script>
-    <script src="/js/html5shiv-printshiv.min.js?1796955969"></script>
-    <script src="/js/modernizr.custom-3.6.0.js?1796955969"></script>
-    <script src="/js/learn.js?1796955969"></script>
-    <script src="/js/hugo-learn.js?1796955969"></script>
+    <script src="/js/clipboard.min.js?1797335595"></script>
+    <script src="/js/perfect-scrollbar.min.js?1797335595"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1797335595"></script>
+    <script src="/js/jquery.sticky.js?1797335595"></script>
+    <script src="/js/featherlight.min.js?1797335595"></script>
+    <script src="/js/html5shiv-printshiv.min.js?1797335595"></script>
+    <script src="/js/modernizr.custom-3.6.0.js?1797335595"></script>
+    <script src="/js/learn.js?1797335595"></script>
+    <script src="/js/hugo-learn.js?1797335595"></script>
     
-    <script src="/main.js?1796955969"></script>
+    <script src="/main.js?1797335595"></script>
     
     
     
