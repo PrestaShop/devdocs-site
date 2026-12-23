@@ -22,14 +22,14 @@
     <title>Database structure :: PrestaShop Developer Documentation</title>
     
     
-    <link href="/css/font-awesome.min.css?1798042779" rel="stylesheet">
-    <link href="/css/syntax-github.css?1798042779" rel="stylesheet">
-    <link href="/css/featherlight.min.css?1798042779" rel="stylesheet">
-    <link href="/css/perfect-scrollbar.min.css?1798042779" rel="stylesheet">
+    <link href="/css/font-awesome.min.css?1798047561" rel="stylesheet">
+    <link href="/css/syntax-github.css?1798047561" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1798047561" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1798047561" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3.2.1" />
-    <link href="/style.css?1798042779" rel="stylesheet">
+    <link href="/style.css?1798047561" rel="stylesheet">
 
-    <script src="/js/jquery-3.3.1.min.js?1798042779"></script>
+    <script src="/js/jquery-3.3.1.min.js?1798047561"></script>
 
     <style>
       :root #header + #content > #left > #rlblock_left{
@@ -18053,7 +18053,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <li><a href="#database-structure-definition">Database structure definition</a>
           <ul>
             <li><a href="#global-definition">Global definition</a></li>
-            <li><a href="#table-in-db-but-not-in-db_structuresql">Table in DB but not in db_structure.sql</a></li>
+            <li><a href="#tables-mapped-by-doctrine-entities">Tables mapped by Doctrine entities</a></li>
+            <li><a href="#placeholders">Placeholders</a></li>
           </ul>
         </li>
         <li><a href="#database-content">Database content</a></li>
@@ -48571,14 +48572,66 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <h2 id="database-structure-definition">Database structure definition<a href="#database-structure-definition"></a></h2>
 <h3 id="global-definition">Global definition<a href="#global-definition"></a></h3><p>The database structure of PrestaShop can be found in <code>install/data/db_structure.sql</code> (<a href="https://github.com/PrestaShop/PrestaShop/blob/9.1.x/install-dev/data/db_structure.sql">9.0.x releases example</a>).</p>
 <p>It is used one time, during the installation of PrestaShop.
-It contains the structure of almost all tables. If a table needs to be added or
-modified, this the file you should open.</p>
+It contains the structure of all core tables. If a table needs to be added or
+modified, this is the file you should open.</p>
 
-<h3 id="table-in-db-but-not-in-db_structuresql">Table in DB but not in db_structure.sql<a href="#table-in-db-but-not-in-db_structuresql"></a></h3><p>Some tables are now linked to <a href="https://www.doctrine-project.org/">Doctrine</a> entities
-(i.e stocks). If their <code>ObjectModel</code> (= legacy) equivalent does not exist,
-the entity is probably only managed by Doctrine.</p>
-<p>In that case, updating the table can be done by modifying the related entity
-stored in <code>src/PrestaShopBundle/Entity/</code>.</p>
+<h3 id="tables-mapped-by-doctrine-entities">Tables mapped by Doctrine entities<a href="#tables-mapped-by-doctrine-entities"></a></h3><p>Some core tables are also mapped by <a href="https://www.doctrine-project.org/">Doctrine</a> entities, stored in <code>src/PrestaShopBundle/Entity/</code>.
+The installer does not create or update any table from these entities: <code>db_structure.sql</code> must describe every core table, including the tables mapped by an entity.</p>
+<p>When you add an entity or change its mapping, you must update <code>db_structure.sql</code> in the same pull request, and provide the matching update file in the Update Assistant repository (see <a href="#defining-changes">Defining changes</a>).
+The <code>prestashop:schema:update-without-foreign --dump-sql</code> command helps you write these queries. Its output contains your own table prefix and storage engine: replace them with the <a href="#placeholders">placeholders</a>. See <a href="/9/contribute/contribution-guidelines/upgrade-module/">Upgrade module contribution</a>.</p>
+<p>Modules are responsible for their own tables, see <a href="/9/modules/concepts/doctrine/#creating-the-database">Creating the database</a>.</p>
+
+<div class="notices note" >Before PrestaShop 9.0.0, the installer ran the <code>prestashop:schema:update-without-foreign</code> command after loading <code>db_structure.sql</code> (<a href="https://github.com/PrestaShop/PrestaShop/pull/36233">PrestaShop#36233</a> removed it).
+The Update Assistant also ran it after the update files, up to version 5.0.1 (<a href="https://github.com/PrestaShop/autoupgrade/pull/636">autoupgrade#636</a> removed it), as did the <code>Upgrade</code> class shipped with PrestaShop 1.7.
+This command could create or alter tables and columns described only by an entity, so <code>db_structure.sql</code> alone is not a reliable reference for the database of a shop installed before 9.0.0 or updated with an earlier version of the Update Assistant.</div>
+
+
+<h3 id="placeholders">Placeholders<a href="#placeholders"></a></h3><p>The core SQL files do not contain the table prefix or the storage engine.
+They use placeholders, replaced by a plain text substitution on the whole file when it is loaded, including string values and <code>/* PHP:... */</code> calls:</p>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Replaced with</th>
+<th><code>db_structure.sql</code></th>
+<th><code>db_data.sql</code></th>
+<th>Update files (<code>/upgrade/sql/</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PREFIX_</code></td>
+<td>The table prefix (<code>_DB_PREFIX_</code>)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>ENGINE_TYPE</code></td>
+<td>The storage engine (<code>_MYSQL_ENGINE_</code>, or <code>MyISAM</code> in update files if it is not defined)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>COLLATION</code></td>
+<td><code>COLLATE</code> followed by the database collation, if it is <code>utf8mb4_general_ci</code> or <code>utf8mb4_unicode_ci</code>, nothing otherwise</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>DB_NAME</code></td>
+<td>The database name (<code>_DB_NAME_</code>)</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>A placeholder that is not replaced stays in the query as is.
+You must not use <code>COLLATION</code> in an update file: the query fails with a syntax error, and the Update Assistant only logs a warning.
+Write the collation explicitly instead, for example <code>DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci</code>.</p>
 
 <h2 id="database-content">Database content<a href="#database-content"></a></h2><p>The default database content is stored in XML files in <code>install/data/xml/</code>.
 There is one file per entity (= table). XML files are structured following ObjectModel structure.</p>
@@ -48702,17 +48755,17 @@ consider it was run without failure.</p>
     <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
       <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
     </div>
-    <script src="/js/clipboard.min.js?1798042779"></script>
-    <script src="/js/perfect-scrollbar.min.js?1798042779"></script>
-    <script src="/js/perfect-scrollbar.jquery.min.js?1798042779"></script>
-    <script src="/js/jquery.sticky.js?1798042779"></script>
-    <script src="/js/featherlight.min.js?1798042779"></script>
-    <script src="/js/html5shiv-printshiv.min.js?1798042779"></script>
-    <script src="/js/modernizr.custom-3.6.0.js?1798042779"></script>
-    <script src="/js/learn.js?1798042779"></script>
-    <script src="/js/hugo-learn.js?1798042779"></script>
+    <script src="/js/clipboard.min.js?1798047561"></script>
+    <script src="/js/perfect-scrollbar.min.js?1798047561"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1798047561"></script>
+    <script src="/js/jquery.sticky.js?1798047561"></script>
+    <script src="/js/featherlight.min.js?1798047561"></script>
+    <script src="/js/html5shiv-printshiv.min.js?1798047561"></script>
+    <script src="/js/modernizr.custom-3.6.0.js?1798047561"></script>
+    <script src="/js/learn.js?1798047561"></script>
+    <script src="/js/hugo-learn.js?1798047561"></script>
     
-    <script src="/main.js?1798042779"></script>
+    <script src="/main.js?1798047561"></script>
     
     
     
